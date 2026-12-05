@@ -1,0 +1,177 @@
+html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>於我夢中 - 导览</title>
+    <style>
+        /* 清除默认边距，设置全屏 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        body, html {
+            height: 100%;
+            overflow: hidden; /* 防止出现滚动条 */
+        }
+
+        /* 左右分屏容器 */
+        .split-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* 左右两半的基础样式 */
+        .half {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            text-decoration: none; /* 去除超链接下划线 */
+            position: relative;
+        }
+
+        /* 鼠标悬停时稍微放大，提升交互感 */
+        .half:hover {
+            flex: 1.1;
+            font-size: 3rem;
+        }
+
+        /* 左侧：清醒梦 */
+        .lucid-dream {
+            background-color: #2E6BE6; /* 蓝色铺底 */
+            /* 未来换图片：把上面的 background-color 替换或增加下面这行 */
+            /* background-image: url('lucid.jpg'); background-size: cover; background-position: center; */
+        }
+
+        /* 右侧：白日梦 */
+        .day-dream {
+            background-color: #F5A623; /* 橙黄色铺底 */
+            /* 未来换图片：background-image: url('day.jpg'); background-size: cover; */
+        }
+
+        /* 密码输入区域（默认隐藏） */
+        .password-box {
+            display: none; /* 默认隐藏 */
+            flex-direction: column;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 40px;
+            border-radius: 15px;
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .password-box input {
+            padding: 12px 20px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            outline: none;
+            width: 250px;
+            text-align: center;
+        }
+
+        .password-box button {
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            background-color: #fff;
+            color: #F5A623;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .password-box button:hover {
+            background-color: #eee;
+        }
+
+        /* 简单的淡入动画 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="split-container">
+        <!-- 左侧：清醒梦（直接跳转） -->
+        <!-- 注意：请把 lucid.html 换成你实际想跳转的网页文件名 -->
+        <a href=" " class="half lucid-dream">
+            清醒梦
+        </a >
+
+        <!-- 右侧：白日梦（需要密码） -->
+        <div class="half day-dream" id="dayDreamArea">
+            <span id="dayDreamText">白日梦</span>
+            
+            <!-- 密码输入框 -->
+            <div class="password-box" id="passwordBox">
+                <p style="font-size:1.2rem; margin-bottom: 15px;">请输入密码进入</p >
+                <input type="password" id="pwdInput" placeholder="输入密码...">
+                <button onclick="checkPassword()">进 入</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 设定你的密码 ---
+       const CORRECT_HASH = "2636708dbacd84856ba99a460c359a43716116600546d0dbd48195649f28450e"; 
+      async function sha256(message) {
+        const msgBuffer = new TextEncoder().encode(message);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        return hashHex;
+      }
+      async function checkPassword() {
+        const input = document.getElementById("pwdInput").value;
+        const inputHash = await sha256(input);
+        
+        if (inputHash === CORRECT_HASH){
+          window.location.href = "daydream.html";
+            }
+        else {
+                alert("密码错误");
+                document.getElementById("pwdInput").value = ""; // 清空输入框
+            }
+        }
+
+        // 点击“白日梦”区域时，切换显示密码输入框
+        document.getElementById("dayDreamArea").addEventListener("click", function(event) {
+            // 如果点击的是内部的输入框或按钮，就不要触发隐藏操作
+            if (event.target.tagName === 'INPUT' || event.target.tagName === 'BUTTON' || event.target.tagName === 'P') return;
+
+            const text = document.getElementById("dayDreamText");
+            const box = document.getElementById("passwordBox");
+            
+            if (box.style.display !== "flex") {
+                text.style.display = "none"; // 隐藏大标题
+                box.style.display = "flex";  // 显示密码框
+                document.getElementById("pwdInput").focus(); // 自动聚焦到输入框
+            }
+        });
+
+        // 支持按回车键提交密码
+        document.getElementById("pwdInput").addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                checkPassword();
+            }
+        });
+    </script>
+</body>
+</html>
